@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Artisan</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1117;--bg2:#161B22;--bg3:#1C2333;--bg4:#21262D;
+  --border:#30363D;--border2:#3D444D;
+  --text:#E6EDF3;--text2:#8B949E;--text3:#484F58;
+  --green:#3FB950;--green-bg:rgba(63,185,80,.1);--green-border:rgba(63,185,80,.25);
+  --blue:#58A6FF;--blue-bg:rgba(88,166,255,.1);--blue-border:rgba(88,166,255,.25);
+  --orange:#F0883E;--orange-bg:rgba(240,136,62,.1);--orange-border:rgba(240,136,62,.25);
+  --red:#F85149;--red-bg:rgba(248,81,73,.1);--red-border:rgba(248,81,73,.25);
+  --purple:#BC8CFF;--purple-bg:rgba(188,140,255,.1);
+  --accent:#58A6FF;
+  --radius:8px;--radius-sm:6px;
+  --sidebar:220px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;font-size:14px}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--text);letter-spacing:.02em}
+.sidebar-logo span{font-size:11px;color:var(--text2);display:block;margin-top:2px}
+nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:8px 8px 4px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:1px;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.nav-item .nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;background:var(--bg4);padding:2px 6px;border-radius:10px;color:var(--text2)}
+.nav-item.active .nav-badge{background:var(--blue-border);color:var(--blue)}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{padding:0 24px;height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg)}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-actions{display:flex;gap:8px}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:#4393E4}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.btn-danger{background:transparent;color:var(--red);border-color:var(--red-border)}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-success:hover{background:#2EA043}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:12px}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.kpi-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.kpi-value{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;color:var(--text);line-height:1;margin-bottom:4px}
+.kpi-sub{font-size:11px;color:var(--text2)}
+.kpi-sub.up{color:var(--green)}
+.kpi-sub.down{color:var(--red)}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);background:var(--bg3);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:default}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+td{padding:11px 14px;font-size:13px;color:var(--text)}
+.td-muted{color:var(--text2)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%}
+.badge-new{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}.badge-new::before{background:var(--blue)}
+.badge-contact{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(188,140,255,.25)}.badge-contact::before{background:var(--purple)}
+.badge-devis{background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange-border)}.badge-devis::before{background:var(--orange)}
+.badge-gagne{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}.badge-gagne::before{background:var(--green)}
+.badge-perdu{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}.badge-perdu::before{background:var(--red)}
+.badge-brouillon{background:var(--bg4);color:var(--text2);border:1px solid var(--border)}.badge-brouillon::before{background:var(--text3)}
+.badge-envoyee{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}.badge-envoyee::before{background:var(--blue)}
+.badge-payee{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}.badge-payee::before{background:var(--green)}
+.badge-retard{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}.badge-retard::before{background:var(--red)}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start}
+.pipeline-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.pipeline-header{padding:10px 12px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pipeline-header span{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.04em}
+.pipeline-count{font-size:11px;background:var(--bg4);border:1px solid var(--border);padding:1px 7px;border-radius:10px;color:var(--text2);font-weight:600}
+.pipeline-cards{padding:8px;display:flex;flex-direction:column;gap:6px;min-height:80px}
+.pipeline-card{background:var(--bg4);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;transition:border-color .15s}
+.pipeline-card:hover{border-color:var(--blue)}
+.pipeline-card-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.pipeline-card-meta{font-size:11px;color:var(--text2)}
+.pipeline-card-amount{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green);margin-top:6px;font-weight:500}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.modal-header{padding:18px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:600}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;padding:2px 6px;border-radius:4px;transition:all .15s;line-height:1}
+.modal-close:hover{background:var(--bg3);color:var(--text)}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* FORMS */
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:6px;letter-spacing:.03em}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--blue)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input{cursor:pointer;appearance:none}
+textarea.form-input{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ACTIVITY */
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.activity-text{font-size:13px;color:var(--text);line-height:1.5}
+.activity-time{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:.4}
+.empty p{color:var(--text2);font-size:14px}
+
+/* SEARCH */
+.search-bar{position:relative;flex:1;max-width:280px}
+.search-bar input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 12px 7px 32px;color:var(--text);font-size:13px;outline:none;transition:border-color .15s;font-family:'DM Sans',sans-serif}
+.search-bar input:focus{border-color:var(--blue)}
+.search-bar::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.5;pointer-events:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--text);z-index:2000;transform:translateY(20px);opacity:0;transition:all .25s;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--green-border);color:var(--green)}
+.toast.error{border-color:var(--red-border);color:var(--red)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ROW ACTIONS */
+.row-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+tbody tr:hover .row-actions{opacity:1}
+
+/* TOP SUMMARY */
+.summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>⚡ CRM Artisan</h1>
+    <span>Gestion commerciale</span>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">📊</span> Tableau de bord
+    </div>
+    <div class="nav-item" onclick="navigate('prospects')">
+      <span class="nav-icon">👤</span> Prospects
+      <span class="nav-badge" id="badge-prospects">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('pipeline')">
+      <span class="nav-icon">🎯</span> Pipeline
+    </div>
+    <div class="nav-section">Finances</div>
+    <div class="nav-item" onclick="navigate('factures')">
+      <span class="nav-icon">🧾</span> Factures
+      <span class="nav-badge" id="badge-factures">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('devis')">
+      <span class="nav-icon">📋</span> Devis
+      <span class="nav-badge" id="badge-devis">0</span>
+    </div>
+    <div class="nav-section">Suivi</div>
+    <div class="nav-item" onclick="navigate('activite')">
+      <span class="nav-icon">🕐</span> Activité
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="nav-item" onclick="exportData()">
+      <span class="nav-icon">💾</span> Exporter
+    </div>
+    <div class="nav-item" onclick="resetAllData()" style="color:var(--red);margin-top:2px">
+      <span class="nav-icon">🗑</span> Tout effacer
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="topbar-title" id="page-title">Tableau de bord</span>
+    </div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div class="content" id="content"></div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title"></span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+let state = {
+  prospects: [],
+  factures: [],
+  devis: [],
+  activite: []
+};
+let currentPage = 'dashboard';
+let editingId = null;
+
+// ─── STORAGE ─────────────────────────────────────────
+async function saveState() {
+  try { await window.storage.set('crm_state', JSON.stringify(state)); } catch(e) {}
+}
+async function loadState() {
+  try {
+    const r = await window.storage.get('crm_state');
+    if (r && r.value) state = JSON.parse(r.value);
+  } catch(e) {}
+  if (!state.prospects) state.prospects = [];
+  if (!state.factures) state.factures = [];
+  if (!state.devis) state.devis = [];
+  if (!state.activite) state.activite = [];
+  // Demo data si vide
+  if (state.prospects.length === 0) seedDemo();
+}
+
+function seedDemo() {
+  const now = Date.now();
+  state.prospects = [
+    {id:'p1', nom:'Dupont Jean', metier:'Plombier', ville:'Villefranche-sur-Saône', tel:'06 11 22 33 44', email:'jean.dupont@gmail.com', statut:'devis', montant:490, source:'Terrain', notes:'Intéressé Site Pro. Rappeler vendredi.', date: now - 86400000*2},
+    {id:'p2', nom:'Martin Sophie', metier:'Coiffeuse', ville:'Gleizé', tel:'06 55 66 77 88', email:'sophie.m@gmail.com', statut:'contact', montant:350, source:'Instagram', notes:'A répondu au DM, veut voir une démo.', date: now - 86400000*3},
+    {id:'p3', nom:'Renard Paul', metier:'Électricien', ville:'Arnas', tel:'06 33 44 55 66', email:'p.renard@orange.fr', statut:'gagne', montant:490, source:'TikTok', notes:'Signé ! Acompte 245€ reçu.', date: now - 86400000*5},
+    {id:'p4', nom:'Leroux Marie', metier:'Jardinière', ville:'Limas', tel:'06 77 88 99 00', email:'marie.leroux@free.fr', statut:'nouveau', montant:350, source:'Terrain', notes:'Premier contact. Pas encore intéressée.', date: now - 86400000},
+    {id:'p5', nom:'Bernard Luc', metier:'Peintre', ville:'Belleville', tel:'06 99 00 11 22', email:'luc.b@gmail.com', statut:'perdu', montant:350, source:'Instagram', notes:'Ne veut pas de site pour le moment.', date: now - 86400000*7},
+  ];
+  state.factures = [
+    {id:'f1', numero:'FAC-001', client:'Renard Paul', montant:490, statut:'payee', date: now - 86400000*4, echeance: now - 86400000*4, notes:'Site Pro complet'},
+    {id:'f2', numero:'FAC-002', client:'Dupont Jean', montant:245, statut:'envoyee', date: now - 86400000, echeance: now + 86400000*14, notes:'Acompte 50%'},
+  ];
+  state.devis = [
+    {id:'d1', numero:'DEV-001', client:'Martin Sophie', montant:350, statut:'envoye', date: now - 86400000*2, notes:'Site Express 5 pages'},
+    {id:'d2', numero:'DEV-002', client:'Leroux Marie', montant:350, statut:'brouillon', date: now, notes:'À finaliser'},
+  ];
+  state.activite = [
+    {id:'a1', type:'prospect', texte:'Nouveau prospect — Dupont Jean (Plombier)', date: now - 86400000*2, color:'#58A6FF'},
+    {id:'a2', type:'facture', texte:'Facture FAC-001 payée — Renard Paul — 490€', date: now - 86400000*4, color:'#3FB950'},
+    {id:'a3', type:'devis', texte:'Devis DEV-001 envoyé — Martin Sophie', date: now - 86400000*2, color:'#F0883E'},
+    {id:'a4', type:'prospect', texte:'Prospect gagné — Renard Paul ✓', date: now - 86400000*5, color:'#3FB950'},
+  ];
+}
+
+// ─── NAVIGATION ──────────────────────────────────────
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const items = document.querySelectorAll('.nav-item');
+  const map = {dashboard:0, prospects:1, pipeline:2, factures:3, devis:4, activite:5};
+  if (items[map[page]]) items[map[page]].classList.add('active');
+  updateBadges();
+  render();
+}
+
+function updateBadges() {
+  document.getElementById('badge-prospects').textContent = state.prospects.filter(p=>p.statut!='gagne'&&p.statut!='perdu').length;
+  document.getElementById('badge-factures').textContent = state.factures.filter(f=>f.statut=='envoyee'||f.statut=='retard').length;
+  document.getElementById('badge-devis').textContent = state.devis.filter(d=>d.statut=='envoye').length;
+}
+
+// ─── RENDER MAIN ─────────────────────────────────────
+function render() {
+  const titles = {dashboard:'Tableau de bord', prospects:'Prospects', pipeline:'Pipeline commercial', factures:'Factures', devis:'Devis', activite:'Activité récente'};
+  document.getElementById('page-title').textContent = titles[currentPage]||'';
+  const actions = document.getElementById('topbar-actions');
+  actions.innerHTML = '';
+  if (currentPage === 'prospects') {
+    actions.innerHTML = `<div class="search-bar"><input id="search-prospect" placeholder="Rechercher…" oninput="renderProspects()" /></div><button class="btn btn-primary" onclick="openProspectModal()">+ Nouveau prospect</button>`;
+  } else if (currentPage === 'factures') {
+    actions.innerHTML = `<button class="btn btn-primary" onclick="openFactureModal()">+ Nouvelle facture</button>`;
+  } else if (currentPage === 'devis') {
+    actions.innerHTML = `<button class="btn btn-primary" onclick="openDevisModal()">+ Nouveau devis</button>`;
+  }
+  const content = document.getElementById('content');
+  if (currentPage === 'dashboard') content.innerHTML = renderDashboard();
+  else if (currentPage === 'prospects') { content.innerHTML = renderProspectsPage(); }
+  else if (currentPage === 'pipeline') content.innerHTML = renderPipeline();
+  else if (currentPage === 'factures') content.innerHTML = renderFactures();
+  else if (currentPage === 'devis') content.innerHTML = renderDevis();
+  else if (currentPage === 'activite') content.innerHTML = renderActivite();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────
+function renderDashboard() {
+  const totalProspects = state.prospects.length;
+  const gagnes = state.prospects.filter(p=>p.statut=='gagne').length;
+  const ca = state.factures.filter(f=>f.statut=='payee').reduce((s,f)=>s+f.montant,0);
+  const enAttente = state.factures.filter(f=>f.statut=='envoyee').reduce((s,f)=>s+f.montant,0);
+  const tauxConv = totalProspects ? Math.round(gagnes/totalProspects*100) : 0;
+
+  const recentProspects = [...state.prospects].sort((a,b)=>b.date-a.date).slice(0,4);
+  const recentFactures = [...state.factures].sort((a,b)=>b.date-a.date).slice(0,3);
+
+  return `
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Prospects actifs</div><div class="kpi-value">${state.prospects.filter(p=>p.statut!='perdu').length}</div><div class="kpi-sub">${totalProspects} au total</div></div>
+    <div class="kpi"><div class="kpi-label">CA encaissé</div><div class="kpi-value">${ca}€</div><div class="kpi-sub up">↑ Factures payées</div></div>
+    <div class="kpi"><div class="kpi-label">En attente</div><div class="kpi-value">${enAttente}€</div><div class="kpi-sub">Factures envoyées</div></div>
+    <div class="kpi"><div class="kpi-label">Taux conversion</div><div class="kpi-value">${tauxConv}%</div><div class="kpi-sub">${gagnes} gagnés sur ${totalProspects}</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Prospects récents</div>
+      ${recentProspects.length ? recentProspects.map(p=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)" onclick="navigate('prospects')" style="cursor:pointer">
+          <div>
+            <div style="font-size:13px;font-weight:500">${p.nom}</div>
+            <div style="font-size:11px;color:var(--text2)">${p.metier} · ${p.ville}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green)">${p.montant}€</span>
+            ${renderBadge(p.statut)}
+          </div>
+        </div>`).join('') : '<div class="empty"><div class="empty-icon">👤</div><p>Aucun prospect</p></div>'}
+    </div>
+    <div class="card">
+      <div class="card-title">Factures récentes</div>
+      ${recentFactures.length ? recentFactures.map(f=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:13px;font-weight:500">${f.numero}</div>
+            <div style="font-size:11px;color:var(--text2)">${f.client}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green)">${f.montant}€</span>
+            ${renderBadgeFacture(f.statut)}
+          </div>
+        </div>`).join('') : '<div class="empty"><div class="empty-icon">🧾</div><p>Aucune facture</p></div>'}
+      <button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%" onclick="navigate('factures')">Voir toutes les factures →</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pipeline rapide</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--border);border-radius:6px;overflow:hidden">
+      ${['nouveau','contact','devis','gagne','perdu'].map(s=>{
+        const count = state.prospects.filter(p=>p.statut===s).length;
+        const labels = {nouveau:'Nouveau',contact:'Contacté',devis:'Devis envoyé',gagne:'Gagné',perdu:'Perdu'};
+        const colors = {nouveau:'var(--blue)',contact:'var(--purple)',devis:'var(--orange)',gagne:'var(--green)',perdu:'var(--red)'};
+        return `<div style="background:var(--bg3);padding:14px;text-align:center;border-right:1px solid var(--border)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:${colors[s]}">${count}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px">${labels[s]}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── PROSPECTS ───────────────────────────────────────
+function renderProspectsPage() {
+  return `<div id="prospects-table"></div>`;
+  // will be filled by renderProspects()
+}
+
+function renderProspects() {
+  const search = (document.getElementById('search-prospect')||{}).value||'';
+  const filtered = state.prospects.filter(p =>
+    !search || p.nom.toLowerCase().includes(search.toLowerCase()) ||
+    p.metier.toLowerCase().includes(search.toLowerCase()) ||
+    p.ville.toLowerCase().includes(search.toLowerCase())
+  ).sort((a,b)=>b.date-a.date);
+
+  const container = document.getElementById('prospects-table');
+  if (!container) return;
+
+  container.innerHTML = `
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Nom</th><th>Métier</th><th>Ville</th><th>Source</th>
+        <th>Montant</th><th>Statut</th><th>Date</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${filtered.length ? filtered.map(p=>`
+          <tr onclick="openProspectDetail('${p.id}')">
+            <td><div style="font-weight:500">${p.nom}</div><div style="font-size:11px;color:var(--text2)">${p.tel}</div></td>
+            <td class="td-muted">${p.metier}</td>
+            <td class="td-muted">${p.ville}</td>
+            <td><span style="font-size:11px;background:var(--bg4);border:1px solid var(--border);padding:2px 8px;border-radius:10px;color:var(--text2)">${p.source}</span></td>
+            <td><span style="font-family:'IBM Plex Mono',monospace;color:var(--green)">${p.montant}€</span></td>
+            <td>${renderBadge(p.statut)}</td>
+            <td class="td-muted">${fmtDate(p.date)}</td>
+            <td><div class="row-actions" onclick="event.stopPropagation()">
+              <button class="btn btn-ghost btn-sm" onclick="openProspectModal('${p.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProspect('${p.id}')">🗑</button>
+            </div></td>
+          </tr>`).join('') : `<tr><td colspan="8"><div class="empty"><div class="empty-icon">👤</div><p>Aucun prospect trouvé</p></div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─── PIPELINE ────────────────────────────────────────
+function renderPipeline() {
+  const cols = [
+    {id:'nouveau', label:'🆕 Nouveau', color:'var(--blue)'},
+    {id:'contact', label:'💬 Contacté', color:'var(--purple)'},
+    {id:'devis', label:'📋 Devis envoyé', color:'var(--orange)'},
+    {id:'gagne', label:'✅ Gagné', color:'var(--green)'},
+    {id:'perdu', label:'❌ Perdu', color:'var(--red)'},
+  ];
+  return `<div class="pipeline">
+    ${cols.map(col=>{
+      const cards = state.prospects.filter(p=>p.statut===col.id);
+      const total = cards.reduce((s,p)=>s+p.montant,0);
+      return `<div class="pipeline-col">
+        <div class="pipeline-header" style="border-top:2px solid ${col.color}">
+          <span>${col.label}</span>
+          <span class="pipeline-count">${cards.length}</span>
+        </div>
+        <div style="padding:6px 8px;background:var(--bg2);border-bottom:1px solid var(--border)">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2)">${total}€</span>
+        </div>
+        <div class="pipeline-cards">
+          ${cards.map(p=>`
+            <div class="pipeline-card" onclick="openProspectDetail('${p.id}')">
+              <div class="pipeline-card-name">${p.nom}</div>
+              <div class="pipeline-card-meta">${p.metier} · ${p.ville}</div>
+              <div class="pipeline-card-amount">${p.montant}€</div>
+              ${p.notes?`<div style="font-size:11px;color:var(--text2);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.notes}</div>`:''}
+            </div>`).join('')}
+          ${cards.length===0?`<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">Vide</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ─── FACTURES ────────────────────────────────────────
+function renderFactures() {
+  const total = state.factures.reduce((s,f)=>s+f.montant,0);
+  const payees = state.factures.filter(f=>f.statut=='payee').reduce((s,f)=>s+f.montant,0);
+  const enAttente = state.factures.filter(f=>f.statut=='envoyee').reduce((s,f)=>s+f.montant,0);
+
+  return `
+  <div class="summary-row" style="margin-bottom:20px">
+    <div class="kpi"><div class="kpi-label">Total facturé</div><div class="kpi-value">${total}€</div></div>
+    <div class="kpi"><div class="kpi-label">Encaissé</div><div class="kpi-value" style="color:var(--green)">${payees}€</div></div>
+    <div class="kpi"><div class="kpi-label">En attente</div><div class="kpi-value" style="color:var(--orange)">${enAttente}€</div></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th><th>Date</th><th>Échéance</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+        ${state.factures.length ? [...state.factures].sort((a,b)=>b.date-a.date).map(f=>`
+          <tr>
+            <td><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600">${f.numero}</span></td>
+            <td style="font-weight:500">${f.client}</td>
+            <td><span style="font-family:'IBM Plex Mono',monospace;color:var(--green);font-weight:500">${f.montant}€</span></td>
+            <td>${renderBadgeFacture(f.statut)}</td>
+            <td class="td-muted">${fmtDate(f.date)}</td>
+            <td class="td-muted">${fmtDate(f.echeance)}</td>
+            <td class="td-muted" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.notes||'—'}</td>
+            <td><div class="row-actions" onclick="event.stopPropagation()">
+              ${f.statut!='payee'?`<button class="btn btn-success btn-sm" onclick="markPayee('${f.id}')">✓ Payée</button>`:''}
+              <button class="btn btn-ghost btn-sm" onclick="openFactureModal('${f.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteFacture('${f.id}')">🗑</button>
+            </div></td>
+          </tr>`).join('') : `<tr><td colspan="8"><div class="empty"><div class="empty-icon">🧾</div><p>Aucune facture</p></div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─── DEVIS ───────────────────────────────────────────
+function renderDevis() {
+  return `
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th><th>Date</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+        ${state.devis.length ? [...state.devis].sort((a,b)=>b.date-a.date).map(d=>`
+          <tr>
+            <td><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600">${d.numero}</span></td>
+            <td style="font-weight:500">${d.client}</td>
+            <td><span style="font-family:'IBM Plex Mono',monospace;color:var(--green);font-weight:500">${d.montant}€</span></td>
+            <td>${renderBadgeDevis(d.statut)}</td>
+            <td class="td-muted">${fmtDate(d.date)}</td>
+            <td class="td-muted" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.notes||'—'}</td>
+            <td><div class="row-actions" onclick="event.stopPropagation()">
+              ${d.statut=='brouillon'?`<button class="btn btn-primary btn-sm" onclick="sendDevis('${d.id}')">Envoyer</button>`:''}
+              ${d.statut=='envoye'?`<button class="btn btn-success btn-sm" onclick="convertDevis('${d.id}')">→ Facture</button>`:''}
+              <button class="btn btn-ghost btn-sm" onclick="openDevisModal('${d.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteDevis('${d.id}')">🗑</button>
+            </div></td>
+          </tr>`).join('') : `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><p>Aucun devis</p></div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─── ACTIVITE ────────────────────────────────────────
+function renderActivite() {
+  const sorted = [...state.activite].sort((a,b)=>b.date-a.date);
+  return `<div class="card" style="max-width:640px">
+    <div class="card-title">Historique des actions</div>
+    ${sorted.length ? sorted.map(a=>`
+      <div class="activity-item">
+        <div class="activity-dot" style="background:${a.color}"></div>
+        <div>
+          <div class="activity-text">${a.texte}</div>
+          <div class="activity-time">${fmtDateHeure(a.date)}</div>
+        </div>
+      </div>`).join('') : '<div class="empty"><div class="empty-icon">🕐</div><p>Aucune activité</p></div>'}
+  </div>`;
+}
+
+// ─── BADGES ──────────────────────────────────────────
+function renderBadge(statut) {
+  const map = {nouveau:'badge-new',contact:'badge-contact',devis:'badge-devis',gagne:'badge-gagne',perdu:'badge-perdu'};
+  const labels = {nouveau:'Nouveau',contact:'Contacté',devis:'Devis envoyé',gagne:'Gagné ✓',perdu:'Perdu'};
+  return `<span class="badge ${map[statut]||'badge-new'}">${labels[statut]||statut}</span>`;
+}
+function renderBadgeFacture(statut) {
+  const map = {brouillon:'badge-brouillon',envoyee:'badge-envoyee',payee:'badge-payee',retard:'badge-retard'};
+  const labels = {brouillon:'Brouillon',envoyee:'Envoyée',payee:'Payée ✓',retard:'En retard'};
+  return `<span class="badge ${map[statut]||'badge-brouillon'}">${labels[statut]||statut}</span>`;
+}
+function renderBadgeDevis(statut) {
+  const map = {brouillon:'badge-brouillon',envoye:'badge-envoyee',accepte:'badge-payee',refuse:'badge-retard'};
+  const labels = {brouillon:'Brouillon',envoye:'Envoyé',accepte:'Accepté ✓',refuse:'Refusé'};
+  return `<span class="badge ${map[statut]||'badge-brouillon'}">${labels[statut]||statut}</span>`;
+}
+
+// ─── MODALS PROSPECT ─────────────────────────────────
+function openProspectModal(id) {
+  editingId = id||null;
+  const p = id ? state.prospects.find(x=>x.id===id) : null;
+  document.getElementById('modal-title').textContent = p ? 'Modifier le prospect' : 'Nouveau prospect';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Nom complet *</label><input class="form-input" id="f-nom" value="${p?.nom||''}" placeholder="Jean Dupont"></div>
+      <div class="form-group"><label class="form-label">Métier *</label><input class="form-input" id="f-metier" value="${p?.metier||''}" placeholder="Plombier"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Ville</label><input class="form-input" id="f-ville" value="${p?.ville||''}" placeholder="Villefranche-sur-Saône"></div>
+      <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="f-tel" value="${p?.tel||''}" placeholder="06 00 00 00 00"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="f-email" value="${p?.email||''}" placeholder="email@gmail.com"></div>
+      <div class="form-group"><label class="form-label">Source</label>
+        <select class="form-input" id="f-source">
+          ${['Instagram','TikTok','Terrain','Bouche-à-oreille','Google','Autre'].map(s=>`<option ${(p?.source||'Instagram')===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Montant estimé (€)</label><input class="form-input" id="f-montant" type="number" value="${p?.montant||350}" min="0"></div>
+      <div class="form-group"><label class="form-label">Statut</label>
+        <select class="form-input" id="f-statut">
+          ${[['nouveau','Nouveau'],['contact','Contacté'],['devis','Devis envoyé'],['gagne','Gagné'],['perdu','Perdu']].map(([v,l])=>`<option value="${v}" ${(p?.statut||'nouveau')===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" id="f-notes" placeholder="Observations, rappels…">${p?.notes||''}</textarea></div>`;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+    <button class="btn btn-primary" onclick="saveProspect()">Enregistrer</button>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function openProspectDetail(id) {
+  const p = state.prospects.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('modal-title').textContent = p.nom;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:var(--bg3);border-radius:6px;padding:12px"><div style="font-size:11px;color:var(--text2);margin-bottom:4px">MÉTIER</div><div style="font-weight:500">${p.metier}</div></div>
+      <div style="background:var(--bg3);border-radius:6px;padding:12px"><div style="font-size:11px;color:var(--text2);margin-bottom:4px">VILLE</div><div style="font-weight:500">${p.ville}</div></div>
+      <div style="background:var(--bg3);border-radius:6px;padding:12px"><div style="font-size:11px;color:var(--text2);margin-bottom:4px">TÉLÉPHONE</div><div style="font-weight:500"><a href="tel:${p.tel}" style="color:var(--blue);text-decoration:none">${p.tel}</a></div></div>
+      <div style="background:var(--bg3);border-radius:6px;padding:12px"><div style="font-size:11px;color:var(--text2);margin-bottom:4px">EMAIL</div><div style="font-weight:500;font-size:13px"><a href="mailto:${p.email}" style="color:var(--blue);text-decoration:none">${p.email||'—'}</a></div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>${renderBadge(p.statut)}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--green);font-weight:600">${p.montant}€</div>
+    </div>
+    ${p.notes?`<div style="background:var(--bg3);border-radius:6px;padding:12px;font-size:13px;color:var(--text2);line-height:1.6"><strong style="color:var(--text);font-size:11px;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">Notes</strong>${p.notes}</div>`:''}
+    <div style="margin-top:16px">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Changer le statut</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${[['nouveau','Nouveau'],['contact','Contacté'],['devis','Devis envoyé'],['gagne','Gagné ✓'],['perdu','Perdu']].map(([v,l])=>`<button class="btn btn-ghost btn-sm" style="${p.statut===v?'border-color:var(--blue);color:var(--blue)':''}" onclick="changeStatut('${p.id}','${v}')">${l}</button>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Fermer</button>
+    <button class="btn btn-ghost" onclick="openProspectModal('${p.id}')">✏️ Modifier</button>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+async function saveProspect() {
+  const nom = document.getElementById('f-nom').value.trim();
+  const metier = document.getElementById('f-metier').value.trim();
+  if (!nom || !metier) { toast('Nom et métier obligatoires','error'); return; }
+  const data = {
+    nom, metier,
+    ville: document.getElementById('f-ville').value.trim(),
+    tel: document.getElementById('f-tel').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    source: document.getElementById('f-source').value,
+    montant: parseInt(document.getElementById('f-montant').value)||350,
+    statut: document.getElementById('f-statut').value,
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if (editingId) {
+    const idx = state.prospects.findIndex(p=>p.id===editingId);
+    state.prospects[idx] = {...state.prospects[idx], ...data};
+    addActivity(`Prospect modifié — ${nom}`,'var(--text2)');
+    toast('Prospect mis à jour ✓','success');
+  } else {
+    const p = {...data, id:'p'+Date.now(), date:Date.now()};
+    state.prospects.unshift(p);
+    addActivity(`Nouveau prospect — ${nom} (${metier})`,'var(--blue)');
+    toast('Prospect ajouté ✓','success');
+  }
+  await saveState();
+  closeModal();
+  navigate('prospects');
+}
+
+function deleteProspect(id) {
+  const p = state.prospects.find(x=>x.id===id);
+  if (!confirm(`Supprimer ${p?.nom} ?`)) return;
+  state.prospects = state.prospects.filter(x=>x.id!==id);
+  addActivity(`Prospect supprimé — ${p?.nom}`,'var(--red)');
+  saveState(); toast('Supprimé','success'); render(); updateBadges();
+}
+
+async function changeStatut(id, statut) {
+  const p = state.prospects.find(x=>x.id===id);
+  if (!p) return;
+  p.statut = statut;
+  const labels = {nouveau:'Nouveau',contact:'Contacté',devis:'Devis envoyé',gagne:'Gagné',perdu:'Perdu'};
+  addActivity(`${p.nom} → ${labels[statut]}`, statut==='gagne'?'var(--green)':statut==='perdu'?'var(--red)':'var(--blue)');
+  await saveState(); toast(`Statut mis à jour : ${labels[statut]}`,'success');
+  closeModal(); navigate('prospects');
+}
+
+// ─── MODALS FACTURE ───────────────────────────────────
+function openFactureModal(id) {
+  editingId = id||null;
+  const f = id ? state.factures.find(x=>x.id===id) : null;
+  const nextNum = 'FAC-' + String(state.factures.length + 1).padStart(3,'0');
+  document.getElementById('modal-title').textContent = f ? 'Modifier la facture' : 'Nouvelle facture';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Numéro</label><input class="form-input" id="ff-num" value="${f?.numero||nextNum}"></div>
+      <div class="form-group"><label class="form-label">Client *</label><input class="form-input" id="ff-client" value="${f?.client||''}" placeholder="Nom du client"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Montant TTC (€) *</label><input class="form-input" id="ff-montant" type="number" value="${f?.montant||''}" min="0"></div>
+      <div class="form-group"><label class="form-label">Statut</label>
+        <select class="form-input" id="ff-statut">
+          ${[['brouillon','Brouillon'],['envoyee','Envoyée'],['payee','Payée'],['retard','En retard']].map(([v,l])=>`<option value="${v}" ${(f?.statut||'brouillon')===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Date émission</label><input class="form-input" id="ff-date" type="date" value="${f ? dateToInput(f.date) : today()}"></div>
+      <div class="form-group"><label class="form-label">Date échéance</label><input class="form-input" id="ff-echeance" type="date" value="${f ? dateToInput(f.echeance) : addDays(30)}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes / Prestation</label><textarea class="form-input" id="ff-notes" placeholder="Détail de la prestation…">${f?.notes||''}</textarea></div>`;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+    <button class="btn btn-primary" onclick="saveFacture()">Enregistrer</button>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+async function saveFacture() {
+  const client = document.getElementById('ff-client').value.trim();
+  const montant = parseInt(document.getElementById('ff-montant').value);
+  if (!client || !montant) { toast('Client et montant obligatoires','error'); return; }
+  const data = {
+    numero: document.getElementById('ff-num').value.trim(),
+    client, montant,
+    statut: document.getElementById('ff-statut').value,
+    date: new Date(document.getElementById('ff-date').value).getTime(),
+    echeance: new Date(document.getElementById('ff-echeance').value).getTime(),
+    notes: document.getElementById('ff-notes').value.trim(),
+  };
+  if (editingId) {
+    const idx = state.factures.findIndex(f=>f.id===editingId);
+    state.factures[idx] = {...state.factures[idx],...data};
+    toast('Facture mise à jour ✓','success');
+  } else {
+    state.factures.unshift({...data, id:'f'+Date.now()});
+    addActivity(`Facture ${data.numero} créée — ${client} — ${montant}€`,'var(--orange)');
+    toast('Facture créée ✓','success');
+  }
+  await saveState(); closeModal(); navigate('factures');
+}
+
+async function markPayee(id) {
+  const f = state.factures.find(x=>x.id===id);
+  if (!f) return;
+  f.statut = 'payee';
+  addActivity(`Facture ${f.numero} payée — ${f.client} — ${f.montant}€`,'var(--green)');
+  await saveState(); toast('Facture marquée payée ✓','success'); render(); updateBadges();
+}
+
+function deleteFacture(id) {
+  const f = state.factures.find(x=>x.id===id);
+  if (!confirm(`Supprimer ${f?.numero} ?`)) return;
+  state.factures = state.factures.filter(x=>x.id!==id);
+  saveState(); toast('Supprimé','success'); render(); updateBadges();
+}
+
+// ─── MODALS DEVIS ────────────────────────────────────
+function openDevisModal(id) {
+  editingId = id||null;
+  const d = id ? state.devis.find(x=>x.id===id) : null;
+  const nextNum = 'DEV-' + String(state.devis.length + 1).padStart(3,'0');
+  document.getElementById('modal-title').textContent = d ? 'Modifier le devis' : 'Nouveau devis';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Numéro</label><input class="form-input" id="fd-num" value="${d?.numero||nextNum}"></div>
+      <div class="form-group"><label class="form-label">Client *</label><input class="form-input" id="fd-client" value="${d?.client||''}" placeholder="Nom du client"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Montant (€) *</label><input class="form-input" id="fd-montant" type="number" value="${d?.montant||350}" min="0"></div>
+      <div class="form-group"><label class="form-label">Statut</label>
+        <select class="form-input" id="fd-statut">
+          ${[['brouillon','Brouillon'],['envoye','Envoyé'],['accepte','Accepté'],['refuse','Refusé']].map(([v,l])=>`<option value="${v}" ${(d?.statut||'brouillon')===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="fd-date" type="date" value="${d ? dateToInput(d.date) : today()}"></div>
+    <div class="form-group"><label class="form-label">Contenu / Notes</label><textarea class="form-input" id="fd-notes" placeholder="Détail des prestations…">${d?.notes||''}</textarea></div>`;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+    <button class="btn btn-primary" onclick="saveDevis()">Enregistrer</button>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+async function saveDevis() {
+  const client = document.getElementById('fd-client').value.trim();
+  const montant = parseInt(document.getElementById('fd-montant').value);
+  if (!client || !montant) { toast('Client et montant obligatoires','error'); return; }
+  const data = {
+    numero: document.getElementById('fd-num').value.trim(),
+    client, montant,
+    statut: document.getElementById('fd-statut').value,
+    date: new Date(document.getElementById('fd-date').value).getTime(),
+    notes: document.getElementById('fd-notes').value.trim(),
+  };
+  if (editingId) {
+    const idx = state.devis.findIndex(d=>d.id===editingId);
+    state.devis[idx] = {...state.devis[idx],...data};
+    toast('Devis mis à jour ✓','success');
+  } else {
+    state.devis.unshift({...data, id:'d'+Date.now()});
+    addActivity(`Devis ${data.numero} créé — ${client} — ${montant}€`,'var(--orange)');
+    toast('Devis créé ✓','success');
+  }
+  await saveState(); closeModal(); navigate('devis');
+}
+
+async function sendDevis(id) {
+  const d = state.devis.find(x=>x.id===id);
+  if (!d) return;
+  d.statut = 'envoye';
+  addActivity(`Devis ${d.numero} envoyé — ${d.client}`,'var(--orange)');
+  await saveState(); toast('Devis marqué envoyé ✓','success'); render(); updateBadges();
+}
+
+async function convertDevis(id) {
+  const d = state.devis.find(x=>x.id===id);
+  if (!d) return;
+  const nextNum = 'FAC-' + String(state.factures.length + 1).padStart(3,'0');
+  state.factures.unshift({id:'f'+Date.now(), numero:nextNum, client:d.client, montant:d.montant, statut:'envoyee', date:Date.now(), echeance:Date.now()+86400000*30, notes:d.notes});
+  d.statut = 'accepte';
+  addActivity(`Devis ${d.numero} → Facture ${nextNum} — ${d.client}`,'var(--green)');
+  await saveState(); toast(`Facture ${nextNum} créée ✓`,'success'); navigate('factures');
+}
+
+function deleteDevis(id) {
+  const d = state.devis.find(x=>x.id===id);
+  if (!confirm(`Supprimer ${d?.numero} ?`)) return;
+  state.devis = state.devis.filter(x=>x.id!==id);
+  saveState(); toast('Supprimé','success'); render(); updateBadges();
+}
+
+// ─── UTILS ───────────────────────────────────────────
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal')) return;
+  document.getElementById('modal').classList.add('hidden');
+  editingId = null;
+}
+function fmtDate(ts) { if (!ts) return '—'; return new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}); }
+function fmtDateHeure(ts) { if (!ts) return '—'; return new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function today() { return new Date().toISOString().split('T')[0]; }
+function addDays(n) { const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; }
+function dateToInput(ts) { return new Date(ts).toISOString().split('T')[0]; }
+function addActivity(texte, color) { state.activite.unshift({id:'a'+Date.now(), texte, color, date:Date.now()}); if(state.activite.length>50) state.activite=state.activite.slice(0,50); }
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  setTimeout(()=>{ el.className = 'toast'; }, 2600);
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'crm-export-' + today() + '.json'; a.click();
+  toast('Export téléchargé ✓','success');
+}
+
+async function resetAllData() {
+  document.getElementById('modal-title').textContent = '⚠️ Effacer toutes les données';
+  document.getElementById('modal-body').innerHTML = `
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:40px;margin-bottom:16px">🗑</div>
+      <p style="color:var(--text);font-size:15px;font-weight:500;margin-bottom:8px">Vous allez supprimer tout le contenu</p>
+      <p style="color:var(--text2);font-size:13px;line-height:1.6">Tous vos prospects, factures, devis et l'historique d'activité seront définitivement effacés.<br>Cette action est irréversible.</p>
+    </div>`;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+    <button class="btn btn-danger" style="background:var(--red);color:white;border-color:var(--red)" onclick="confirmReset()">Tout effacer définitivement</button>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+async function confirmReset() {
+  state = { prospects: [], factures: [], devis: [], activite: [] };
+  try { await window.storage.delete('crm_state'); } catch(e) {}
+  await saveState();
+  closeModal();
+  updateBadges();
+  navigate('dashboard');
+  toast('Toutes les données effacées', 'success');
+}
+
+// ─── BOOT ─────────────────────────────────────────────
+async function boot() {
+  await loadState();
+  updateBadges();
+  render();
+  // after render, for prospects page
+  document.addEventListener('click', ()=>{});
+}
+
+// Patch navigate to call renderProspects after DOM update
+const origNavigate = navigate;
+window.navigate = function(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const items = document.querySelectorAll('.nav-item');
+  const map = {dashboard:0, prospects:1, pipeline:2, factures:3, devis:4, activite:5};
+  if (items[map[page]]) items[map[page]].classList.add('active');
+  updateBadges();
+  render();
+  if (page === 'prospects') {
+    setTimeout(renderProspects, 0);
+  }
+};
+
+window.renderProspects = renderProspects;
+
+boot();
+</script>
+</body>
+</html>
